@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AQUA DOA – Monitoring Penggunaan Air Fasilitas Sekolah</title>
+  <meta name="description" content="AQUA DOA adalah sistem monitoring penggunaan air fasilitas sekolah secara digital. Pantau, analisis, dan hemat penggunaan air sekolah Anda." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">💧</div>
+        <div class="logo-text">
+          <span class="logo-title">AQUA DOA</span>
+          <span class="logo-sub">Water Monitoring</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#section-input" class="nav-item active" onclick="setActive(this)" id="nav-input">
+        <span class="nav-icon">📋</span>
+        <span>Input Fasilitas</span>
+      </a>
+      <a href="#section-tabel" class="nav-item" onclick="setActive(this)" id="nav-tabel">
+        <span class="nav-icon">📊</span>
+        <span>Data Fasilitas</span>
+      </a>
+      <a href="#section-kalkulasi" class="nav-item" onclick="setActive(this)" id="nav-kalkulasi">
+        <span class="nav-icon">🧮</span>
+        <span>Kalkulasi Volume</span>
+      </a>
+      <a href="#section-persamaan" class="nav-item" onclick="setActive(this)" id="nav-persamaan">
+        <span class="nav-icon">📈</span>
+        <span>Persamaan Linear</span>
+      </a>
+      <a href="#section-simulasi" class="nav-item" onclick="setActive(this)" id="nav-simulasi">
+        <span class="nav-icon">🎚️</span>
+        <span>Simulasi Penghematan</span>
+      </a>
+      <a href="#section-boros" class="nav-item" onclick="setActive(this)" id="nav-boros">
+        <span class="nav-icon">🔍</span>
+        <span>Fasilitas Paling Boros</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <p>© 2026 AQUA DOA</p>
+      <p>Monitoring Air Sekolah</p>
+    </div>
+  </aside>
+
+  <!-- ===== TOGGLE SIDEBAR BUTTON (Mobile) ===== -->
+  <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle Sidebar">
+    ☰
+  </button>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title">Dashboard Monitoring Air</h1>
+        <p class="page-subtitle">Fasilitas Sekolah – AQUA DOA</p>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-date" id="currentDate"></div>
+        <div class="data-count-badge">
+          <span>Total Fasilitas: </span>
+          <span id="totalFasilitas" class="badge-count">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== SECTION 1: FORM INPUT ===== -->
+    <section class="section" id="section-input">
+      <div class="section-header">
+        <h2 class="section-title">📋 Input Data Fasilitas</h2>
+        <p class="section-desc">Tambahkan data fasilitas air sekolah</p>
+      </div>
+
+      <div class="card">
+        <form id="formFasilitas" onsubmit="simpanData(event)">
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="namaFasilitas">Nama Fasilitas</label>
+              <input
+                type="text"
+                id="namaFasilitas"
+                placeholder="Contoh: Toilet Lantai 1"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="kategori">Kategori</label>
+              <select id="kategori" required>
+                <option value="" disabled selected>-- Pilih Kategori --</option>
+                <option value="Tempat Wudhu">Tempat Wudhu</option>
+                <option value="Toilet">Toilet</option>
+                <option value="Taman">Taman</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="debit">Debit (Liter/Menit)</label>
+              <input
+                type="number"
+                id="debit"
+                placeholder="Contoh: 5.5"
+                step="0.01"
+                min="0"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="durasi">Durasi (Menit)</label>
+              <input
+                type="number"
+                id="durasi"
+                placeholder="Contoh: 10"
+                step="0.01"
+                min="0"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="frekuensi">Frekuensi Harian</label>
+              <input
+                type="number"
+                id="frekuensi"
+                placeholder="Contoh: 3"
+                min="1"
+                step="1"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="pengguna">Jumlah Pengguna</label>
+              <input
+                type="number"
+                id="pengguna"
+                placeholder="Contoh: 50"
+                min="1"
+                step="1"
+                required
+              />
+            </div>
+
+          </div>
+
+          <!-- Hidden field untuk mode edit -->
+          <input type="hidden" id="editId" value="" />
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btnSimpan">
+              💾 Simpan Data
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="resetForm()">
+              🔄 Reset
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 2: TABEL DATA ===== -->
+    <section class="section" id="section-tabel">
+      <div class="section-header">
+        <h2 class="section-title">📊 Data Fasilitas Air</h2>
+        <p class="section-desc">Semua data fasilitas yang telah diinputkan</p>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-wrapper">
+          <table id="tabelFasilitas">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Fasilitas</th>
+                <th>Kategori</th>
+                <th>Debit (L/min)</th>
+                <th>Durasi (min)</th>
+                <th>Frekuensi/Hari</th>
+                <th>Jml Pengguna</th>
+                <th>Volume Harian (L)</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyFasilitas">
+              <!-- Data akan ditampilkan oleh JavaScript -->
+            </tbody>
+          </table>
+        </div>
+        <div class="table-empty" id="tableEmpty">
+          <div class="empty-icon">💧</div>
+          <p>Belum ada data fasilitas. Tambahkan data menggunakan form di atas.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 3: KALKULASI VOLUME ===== -->
+    <section class="section" id="section-kalkulasi">
+      <div class="section-header">
+        <h2 class="section-title">🧮 Kalkulasi Volume Air</h2>
+        <p class="section-desc">Total penggunaan air berdasarkan seluruh data fasilitas</p>
+      </div>
+
+      <div class="cards-row">
+        <div class="card stat-card stat-blue">
+          <div class="stat-icon">📅</div>
+          <div class="stat-info">
+            <p class="stat-label">Total Volume Harian</p>
+            <p class="stat-value" id="totalHarian">0 Liter</p>
+            <p class="stat-formula">Σ (Debit × Durasi × Frekuensi × Pengguna)</p>
+          </div>
+        </div>
+
+        <div class="stat-card stat-turquoise">
+          <div class="stat-icon">📆</div>
+          <div class="stat-info">
+            <p class="stat-label">Total Volume Bulanan</p>
+            <p class="stat-value" id="totalBulanan">0 Liter</p>
+            <p class="stat-formula">Volume Harian × 30 Hari</p>
+          </div>
+        </div>
+
+        <div class="stat-card stat-cyan">
+          <div class="stat-icon">🏫</div>
+          <div class="stat-info">
+            <p class="stat-label">Jumlah Fasilitas</p>
+            <p class="stat-value" id="jumlahFasilitas">0 Fasilitas</p>
+            <p class="stat-formula">Total data yang terdaftar</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 4: PERSAMAAN LINEAR ===== -->
+    <section class="section" id="section-persamaan">
+      <div class="section-header">
+        <h2 class="section-title">📈 Persamaan Linear Penggunaan Air</h2>
+        <p class="section-desc">Model matematis hubungan jumlah hari dengan volume air</p>
+      </div>
+
+      <div class="cards-row">
+        <div class="card formula-card">
+          <h3 class="formula-title">Model Persamaan</h3>
+          <div class="formula-display" id="formulaDisplay">
+            V(x) = 0x
+          </div>
+          <div class="formula-desc">
+            <p><strong>V(x)</strong> = Volume air (Liter)</p>
+            <p><strong>a</strong> = Total pemakaian air per hari</p>
+            <p><strong>x</strong> = Jumlah hari</p>
+          </div>
+
+          <div class="formula-examples">
+            <h4>Contoh Hasil:</h4>
+            <div class="example-grid">
+              <div class="example-item">
+                <span class="example-label">1 Hari</span>
+                <span class="example-value" id="ex1Hari">0 L</span>
+              </div>
+              <div class="example-item">
+                <span class="example-label">7 Hari</span>
+                <span class="example-value" id="ex7Hari">0 L</span>
+              </div>
+              <div class="example-item">
+                <span class="example-label">30 Hari</span>
+                <span class="example-value" id="ex30Hari">0 L</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <h3 class="formula-title">Grafik Volume Air</h3>
+          <div class="chart-container">
+            <canvas id="grafikLinear" width="500" height="280"></canvas>
+          </div>
+          <p class="chart-desc">Sumbu X = Jumlah Hari | Sumbu Y = Volume Air (Liter)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 5: SIMULASI PENGHEMATAN ===== -->
+    <section class="section" id="section-simulasi">
+      <div class="section-header">
+        <h2 class="section-title">🎚️ Simulasi Penghematan Air</h2>
+        <p class="section-desc">Geser slider untuk melihat potensi penghematan air</p>
+      </div>
+
+      <div class="card">
+        <div class="slider-container">
+          <div class="slider-label-row">
+            <label for="sliderHemat">Persentase Penghematan</label>
+            <span class="slider-value-badge" id="sliderValueBadge">0%</span>
+          </div>
+          <input
+            type="range"
+            id="sliderHemat"
+            min="0"
+            max="50"
+            value="0"
+            step="1"
+            oninput="hitungPenghematan()"
+          />
+          <div class="slider-range-labels">
+            <span>0%</span>
+            <span>25%</span>
+            <span>50%</span>
+          </div>
+        </div>
+
+        <div class="hemat-cards">
+          <div class="hemat-card hemat-before">
+            <div class="hemat-icon">💧</div>
+            <p class="hemat-label">Volume Sebelum</p>
+            <p class="hemat-value" id="hematSebelum">0 Liter</p>
+            <p class="hemat-sub">Per Hari</p>
+          </div>
+
+          <div class="hemat-card hemat-saved">
+            <div class="hemat-icon">✅</div>
+            <p class="hemat-label">Air Dihemat</p>
+            <p class="hemat-value" id="hematAir">0 Liter</p>
+            <p class="hemat-sub">Per Hari</p>
+          </div>
+
+          <div class="hemat-card hemat-after">
+            <div class="hemat-icon">💚</div>
+            <p class="hemat-label">Volume Setelah</p>
+            <p class="hemat-value" id="hematSetelah">0 Liter</p>
+            <p class="hemat-sub">Per Hari</p>
+          </div>
+
+          <div class="hemat-card hemat-monthly">
+            <div class="hemat-icon">📆</div>
+            <p class="hemat-label">Penghematan Bulanan</p>
+            <p class="hemat-value" id="hematBulanan">0 Liter</p>
+            <p class="hemat-sub">Per 30 Hari</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 6: FASILITAS PALING BOROS ===== -->
+    <section class="section" id="section-boros">
+      <div class="section-header">
+        <h2 class="section-title">🔍 Deteksi Fasilitas Paling Boros</h2>
+        <p class="section-desc">Fasilitas dengan konsumsi air tertinggi</p>
+      </div>
+
+      <div class="card" id="borosCard">
+        <div class="boros-empty" id="borosEmpty">
+          <div class="empty-icon">🔍</div>
+          <p>Belum ada data. Tambahkan minimal satu fasilitas untuk melihat analisis ini.</p>
+        </div>
+
+        <div class="boros-result" id="borosResult" style="display:none;">
+          <div class="boros-badge">🏆 Fasilitas Paling Boros</div>
+          <div class="boros-info">
+            <div class="boros-item">
+              <span class="boros-label">Nama Fasilitas</span>
+              <span class="boros-value" id="borosNama">-</span>
+            </div>
+            <div class="boros-item">
+              <span class="boros-label">Kategori</span>
+              <span class="boros-value" id="borosKategori">-</span>
+            </div>
+            <div class="boros-item">
+              <span class="boros-label">Volume Harian</span>
+              <span class="boros-value highlight" id="borosVolume">0 Liter</span>
+            </div>
+          </div>
+
+          <div class="ranking-section">
+            <h4>Peringkat Semua Fasilitas:</h4>
+            <div id="rankingList" class="ranking-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
